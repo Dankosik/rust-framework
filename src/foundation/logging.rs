@@ -1058,7 +1058,10 @@ mod tests {
         let request = http::Request::builder().uri("/orders").body(()).unwrap();
         let request_context = Context::new(
             std::sync::Arc::clone(&app.shared),
-            Some(RequestState::new(&request, "https://example.com".into()).with_id(std::sync::Arc::from("abc"))),
+            Some(
+                RequestState::new(&request, "https://example.com".to_owned())
+                    .with_id(http::HeaderValue::from_static("abc")),
+            ),
         );
 
         tracing::subscriber::with_default(Registry::default().with(layer), || {
@@ -1172,7 +1175,10 @@ mod tests {
             .unwrap();
         let with_id = Context::new(
             std::sync::Arc::clone(&app.shared),
-            Some(RequestState::new(&post, "https://example.com".into()).with_id(std::sync::Arc::from("req-1"))),
+            Some(
+                RequestState::new(&post, "https://example.com".to_owned())
+                    .with_id(http::HeaderValue::from_static("req-1")),
+            ),
         );
         let get = http::Request::builder()
             .uri("/orders")
@@ -1181,7 +1187,7 @@ mod tests {
             .unwrap();
         let without_id = Context::new(
             std::sync::Arc::clone(&app.shared),
-            Some(RequestState::new(&get, "https://example.com".into())),
+            Some(RequestState::new(&get, "https://example.com".to_owned())),
         );
 
         tracing::subscriber::with_default(Registry::default().with(layer), || {
@@ -1492,7 +1498,8 @@ mod tests {
             .replace_env(crate::config::Env::default())
             .create();
         let request = http::Request::builder().uri("/orders/7").body(()).unwrap();
-        let state = RequestState::new(&request, "https://example.com".into()).with_id(std::sync::Arc::from("req-1"));
+        let state = RequestState::new(&request, "https://example.com".to_owned())
+            .with_id(http::HeaderValue::from_static("req-1"));
         state.set_route(std::sync::Arc::from("/orders/{order}"));
         let request_context = Context::new(std::sync::Arc::clone(&app.shared), Some(state));
 
